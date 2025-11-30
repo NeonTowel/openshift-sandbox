@@ -1,0 +1,132 @@
+version: '3'
+
+vars:
+  NAMESPACE: '{{default "monitoring" .NAMESPACE}}'
+  CONTEXT: '{{default "" .CONTEXT}}'
+
+tasks:
+  default:
+    cmds:
+      - task: help
+
+  help:
+    desc: Show available tasks
+    cmds:
+      - task --list
+
+  # Helm chart initialization
+  init:
+    desc: Initialize all Helm charts (add repos and pull defaults)
+    cmds:
+      - task: repo:add
+      - task: pull:victoriaMetrics
+      - task: pull:grafana
+      - task: pull:prometheus-community
+
+  repo:add:
+    desc: Add required Helm repositories
+    cmds:
+      - helm repo add victoriametrics https://charts.victoriametrics.com
+      - helm repo add grafana https://grafana.github.io/helm-charts
+      - helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+      - helm repo update
+    ignore_error: true
+
+  pull:victoriaMetrics:
+    desc: Pull VictoriaMetrics chart and extract default values
+    cmds:
+      - cmd: mkdir -p tmp/charts
+      - cmd: helm pull victoriametrics/victoria-metrics --untar --untardir tmp/charts
+      - cmd: cp tmp/charts/victoria-metrics/values.yaml helm/victoriaMetrics/values.default.yaml
+      - cmd: rm -rf tmp/charts
+
+  pull:grafana:
+    desc: Pull Grafana chart and extract default values
+    cmds:
+      - cmd: mkdir -p tmp/charts
+      - cmd: helm pull grafana/grafana --untar --untardir tmp/charts
+      - cmd: cp tmp/charts/grafana/values.yaml helm/grafana/values.default.yaml
+      - cmd: rm -rf tmp/charts
+
+  pull:prometheus-community:
+    desc: Pull Prometheus Operator chart for reference
+    cmds:
+      - cmd: mkdir -p tmp/charts
+      - cmd: helm pull prometheus-community/kube-prometheus-stack --untar --untardir tmp/charts
+      - cmd: cp tmp/charts/kube-prometheus-stack/values.yaml helm/prometheus-rules/values.default.yaml
+      - cmd: rm -rf tmp/charts
+
+  # Validation tasks
+  validate:
+    desc: Validate all helm charts
+    cmds:
+      - task: validate:helm
+
+  validate:helm:
+    desc: Lint and validate helm charts
+    cmds:
+      - cmd: helm lint helm/victoriaMetrics
+      - cmd: helm lint helm/grafana
+      - cmd: helm lint helm/prometheus-rules
+      - cmd: helm lint helm/monitors
+
+  validate:manifests:
+    desc: Validate generated manifests (requires kubeval)
+    cmds:
+      - cmd: helm template monitoring helm/victoriaMetrics -n {{.NAMESPACE}} | kubeval
+
+  # Deployment tasks
+  deploy:
+    desc: Deploy monitoring stack to cluster
+    cmds:
+      - task: deploy:victoriaMetrics
+      - task: deploy:grafana
+      - task: deploy:prometheus-rules
+      - task: deploy:monitors
+
+  deploy:victoriaMetrics:
+    desc: Deploy VictoriaMetrics vmsingle
+    cmds:
+      - helm upgrade --install victoriaMetrics helm/victoriaMetrics -n {{.NAMESPACE}} --create-namespace
+
+  deploy:grafana:
+    desc: Deploy Grafana
+    cmds:
+      - helm upgrade --install grafana helm/grafana -n {{.NAMESPACE}} --create-namespace
+
+  deploy:prometheus-rules:
+    desc: Deploy Prometheus rules
+    cmds:
+      - helm upgrade --install prometheus-rules helm/prometheus-rules -n {{.NAMESPACE}} --create-namespace
+
+  deploy:monitors:
+    desc: Deploy ServiceMonitors, PodMonitors, ProbeMonitors
+    cmds:
+      - helm upgrade --install monitors helm/monitors -n {{.NAMESPACE}} --create-namespace
+
+  # Status/Debug tasks
+  status:
+    desc: Check deployment status in namespace
+    cmds:
+      - kubectl get pods -n {{.NAMESPACE}}
+      - kubectl get services -n {{.NAMESPACE}}
+
+  logs:
+    desc: Tail logs from all monitoring pods
+    cmds:
+      - kubectl logs -n {{.NAMESPACE}} -f -l app.kubernetes.io/part-of=monitoring --all-containers=true
+
+  describe:
+    desc: Describe all resources in namespace
+    cmds:
+      - kubectl describe pods -n {{.NAMESPACE}}
+      - kubectl describe svc -n {{.NAMESPACE}}
+
+  # Cleanup
+  clean:
+    desc: Remove monitoring stack from cluster
+    cmds:
+      - helm uninstall victoriaMetrics -n {{.NAMESPACE}} || true
+      - helm uninstall grafana -n {{.NAMESPACE}} || true
+      - helm uninstall prometheus-rules -n {{.NAMESPACE}} || true
+      - helm uninstall monitors -n {{.NAMESPACE}} || true

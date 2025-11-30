@@ -1,0 +1,31 @@
+# VictoriaMetrics vmsingle values
+replicaCount: 1
+
+image:
+  repository: victoriametrics/victoria-metrics
+  tag: latest
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClassName: ""  # Use default or specify OpenShift storage class
+
+service:
+  type: ClusterIP
+  port: 8428
+  annotations: {}
+
+# Retention period for metrics
+retentionPeriod: "30d"
+
+# Additional vmsingle args
+extraArgs: []

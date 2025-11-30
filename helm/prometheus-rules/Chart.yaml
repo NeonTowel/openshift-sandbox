@@ -1,0 +1,6 @@
+apiVersion: v2
+name: prometheus-rules
+description: Prometheus alert rules for OpenShift monitoring
+type: application
+version: 1.0.0
+appVersion: "latest"

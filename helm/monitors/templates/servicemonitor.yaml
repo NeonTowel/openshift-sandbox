@@ -1,0 +1,23 @@
+{{- range .Values.serviceMonitors }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace | default $.Release.Namespace }}
+  labels:
+    {{- include "monitors.labels" $ | nindent 4 }}
+    app.kubernetes.io/part-of: monitoring
+spec:
+  selector:
+    matchLabels:
+      {{- .selector | toYaml | nindent 6 }}
+  endpoints:
+  {{- range .endpoints }}
+  - port: {{ .port }}
+    interval: {{ .interval | default "30s" }}
+    {{- if .scrapeTimeout }}
+    scrapeTimeout: {{ .scrapeTimeout }}
+    {{- end }}
+  {{- end }}
+---
+{{- end }}

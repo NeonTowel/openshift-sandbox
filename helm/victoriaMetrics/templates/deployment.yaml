@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "victoriaMetrics.fullname" . }}
+  labels:
+    {{- include "victoriaMetrics.labels" . | nindent 4 }}
+    app.kubernetes.io/part-of: monitoring
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "victoriaMetrics.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "victoriaMetrics.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/part-of: monitoring
+    spec:
+      containers:
+      - name: {{ .Chart.Name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8428
+          protocol: TCP
+        resources:
+          {{- toYaml .Values.resources | nindent 12 }}
+        # TODO: Add health checks and proper args

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: monitors
+description: ServiceMonitors, PodMonitors, and ProbeMonitors for OpenShift monitoring
+type: application
+version: 1.0.0
+appVersion: "latest"

@@ -1,0 +1,26 @@
+# Service/Pod/Probe Monitors
+# Define monitors for scraping metrics from services
+
+serviceMonitors: []
+  # Example:
+  # - name: kube-state-metrics
+  #   namespace: kube-system
+  #   endpoints:
+  #     - port: metrics
+  #       interval: 30s
+
+podMonitors: []
+  # Example:
+  # - name: kubelet
+  #   namespace: openshift-monitoring
+  #   selector:
+  #     matchLabels:
+  #       prometheus: kubelet
+
+probeMonitors: []
+  # Example:
+  # - name: api-probes
+  #   modules:
+  #     - http_2xx
+  #   targets:
+  #     - https://api.example.com/health

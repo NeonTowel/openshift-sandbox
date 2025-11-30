@@ -1,0 +1,12 @@
+# Prometheus Rules values
+# Add PrometheusRule definitions here
+# These will be deployed as CRDs if Prometheus operator is available
+
+rules: []
+  # Example:
+  # - name: kubernetes-nodes
+  #   interval: 30s
+  #   rules:
+  #     - alert: NodeNotReady
+  #       expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+  #       for: 5m

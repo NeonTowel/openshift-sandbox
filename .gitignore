@@ -1,0 +1,28 @@
+# Local development
+.DS_Store
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Helm
+charts/
+Chart.lock
+*.tgz
+values.default.yaml
+tmp/
+
+# Manifests/generated files
+manifests/rendered/
+*.rendered.yaml
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
